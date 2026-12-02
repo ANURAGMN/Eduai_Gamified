@@ -38,12 +38,22 @@ object WhiteboardSvgBitmapRenderer {
         charIndex: Int,
     ): String {
         val parts = timeline.filter { it.unitType == "scene_part" && !it.partId.isNullOrBlank() }
-        if (parts.isEmpty()) {
+        val allPartIds = parts.mapNotNull { it.partId }.toSet()
+        val visiblePartIds = parts
+            .filter { charIndex >= it.triggerCharIndex }
+            .mapNotNull { it.partId }
+            .toSet()
+        return applyReveal(svgString, allPartIds, visiblePartIds)
+    }
+
+    fun applyReveal(
+        svgString: String,
+        allPartIds: Set<String>,
+        visiblePartIds: Set<String>,
+    ): String {
+        if (allPartIds.isEmpty()) {
             return forceFullyVisible(svgString)
         }
-
-        // The strict whitelist: Only these specific IDs are allowed to be visible in this turn.
-        val whitelistIds = parts.map { it.partId!! }.toSet()
 
         // Regex to find EVERY tag in the SVG that has an id="..."
         val tagPattern = Regex("""(?is)<([a-zA-Z_][\w:-]*)\b([^>]*?\bid\s*=\s*["']([^"']+)["'][^>]*?)(/?)>""")
@@ -69,11 +79,10 @@ object WhiteboardSvgBitmapRenderer {
             attrs = attrs.replace(Regex("""(?i)\b(opacity|display|visibility|font-size|fill-opacity|stroke-opacity)\s*=\s*["'][^"']*["']"""), "")
             attrs = attrs.replace(Regex("""(?i)(opacity|display|visibility|font-size|fill-opacity|stroke-opacity)\s*:\s*[^;"]*;?"""), "")
 
-            if (whitelistIds.contains(id)) {
+            if (allPartIds.contains(id)) {
                 // This ID is on the timeline list for this turn.
                 matchedWhitelist = true
-                val unit = parts.find { it.partId == id }
-                if (unit != null && charIndex >= unit.triggerCharIndex) {
+                if (visiblePartIds.contains(id)) {
                     // Trigger reached: SHOW IT
                     attrs = attrs.trimEnd() + """ opacity="1" display="inline" visibility="visible""""
                 } else {

@@ -95,6 +95,10 @@ class WeeklySyncWorker(
                     database.questDailyDao(),
                     com.ncert7.aitutorandlab.repository.FirebaseRepository(),
                 ).pushTodayQuest(studentId)
+                PdfNoteAnalyticsSyncManager(
+                    database.pdfNoteAnalyticsDao(),
+                    com.ncert7.aitutorandlab.repository.FirebaseRepository(),
+                ).pushPending(studentId)
             }
 
             DebugLogger.debugLog("WeeklySync", "Worker executed successfully")

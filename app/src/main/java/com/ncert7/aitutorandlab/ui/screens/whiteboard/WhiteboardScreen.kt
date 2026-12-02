@@ -13,7 +13,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +72,7 @@ import com.ncert7.aitutorandlab.ui.screens.whiteboard.components.WhiteboardSetti
 import com.ncert7.aitutorandlab.ui.screens.whiteboard.components.WhiteboardVoiceInputBar
 import com.ncert7.aitutorandlab.ui.viewModel.SpeechToText
 import com.ncert7.aitutorandlab.ui.viewModel.TextToSpeech
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val VISUAL_MIN_ZOOM = 1.0f
@@ -831,9 +837,25 @@ fun SvgRenderer(
     onZoomChange: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
-    val renderedSvg = remember(svgString, timeline, currentCharIndex) {
-        WhiteboardSvgBitmapRenderer.applyReveal(svgString, timeline, currentCharIndex)
+
+    // Memoize on the unlocked visible-part set instead of raw currentCharIndex so the
+    // full-SVG regex only re-runs when a new scene part actually appears.
+    val sceneParts = remember(timeline) {
+        timeline.filter { it.unitType == "scene_part" && !it.partId.isNullOrBlank() }
     }
+    val allPartIds = remember(sceneParts) {
+        sceneParts.mapNotNull { it.partId }.toSet()
+    }
+    val visiblePartIds = remember(sceneParts, currentCharIndex) {
+        sceneParts
+            .filter { currentCharIndex >= it.triggerCharIndex }
+            .mapNotNull { it.partId }
+            .toSet()
+    }
+    val renderedSvg = remember(svgString, allPartIds, visiblePartIds) {
+        WhiteboardSvgBitmapRenderer.applyReveal(svgString, allPartIds, visiblePartIds)
+    }
+
     val bitmap = remember(renderedSvg) {
         try {
             // Persist last SVG for adb pull diagnostics:
@@ -844,7 +866,7 @@ fun SvgRenderer(
             Log.w(
                 "SvgRenderer",
                 "SVG bitmap ${bmp.width}x${bmp.height} len=${svgString.length} " +
-                        "urlHash=${svgString.contains("url(#")} parts=${timeline.count { it.unitType == "scene_part" }} " +
+                        "urlHash=${svgString.contains("url(#")} parts=${allPartIds.size} " +
                         "charIdx=$currentCharIndex hiddenOpacity0=$hiddenParts",
             )
             bmp
@@ -870,12 +892,64 @@ fun SvgRenderer(
                 .clipToBounds()
                 .onSizeChanged { containerSize = it }
                 .pointerInput(svgString) {
-                    detectTransformGestures { _, pan, gestureZoom, _ ->
-                        val nextZoom = (currentZoom * gestureZoom).coerceIn(VISUAL_MIN_ZOOM, VISUAL_MAX_ZOOM)
-                        if (nextZoom != currentZoom) {
-                            currentOnZoomChange(nextZoom)
-                        }
-                        offset = clampPanOffset(offset + pan, nextZoom, containerSize)
+                    awaitEachGesture {
+                        var zoomAccumulator = 1f
+                        var panAccumulator = Offset.Zero
+                        var pastTouchSlop = false
+                        val touchSlop = viewConfiguration.touchSlop
+
+                        awaitFirstDown(requireUnconsumed = false)
+                        var localZoom = currentZoom
+                        do {
+                            val event = awaitPointerEvent()
+                            val canceled = event.changes.any { it.isConsumed }
+                            if (!canceled) {
+                                val pointerCount = event.changes.count { it.pressed }
+                                val isZoomedIn = localZoom > VISUAL_MIN_ZOOM + 0.01f
+
+                                // At zoom == 1 with a single finger, leave drag unconsumed so
+                                // normal vertical page scrolling over the board isn't swallowed.
+                                if (!isZoomedIn && pointerCount < 2) {
+                                    continue
+                                }
+
+                                val zoomChange = event.calculateZoom()
+                                val panChange = event.calculatePan()
+
+                                if (!pastTouchSlop) {
+                                    zoomAccumulator *= zoomChange
+                                    panAccumulator += panChange
+
+                                    val centroidSize = event.calculateCentroidSize(useCurrent = false)
+                                    val zoomMotion = abs(1f - zoomAccumulator) * centroidSize
+                                    val panMotion = panAccumulator.getDistance()
+
+                                    if (zoomMotion > touchSlop || (isZoomedIn && panMotion > touchSlop)) {
+                                        pastTouchSlop = true
+                                    }
+                                }
+
+                                if (pastTouchSlop) {
+                                    val nextZoom = if (pointerCount >= 2 && zoomChange != 1f) {
+                                        (localZoom * zoomChange).coerceIn(VISUAL_MIN_ZOOM, VISUAL_MAX_ZOOM)
+                                    } else {
+                                        localZoom
+                                    }
+                                    if (nextZoom != localZoom) {
+                                        localZoom = nextZoom
+                                        currentOnZoomChange(nextZoom)
+                                    }
+                                    if (nextZoom > VISUAL_MIN_ZOOM + 0.01f || panChange != Offset.Zero) {
+                                        offset = clampPanOffset(offset + panChange, nextZoom, containerSize)
+                                    }
+                                    event.changes.forEach { change ->
+                                        if (change.positionChanged()) {
+                                            change.consume()
+                                        }
+                                    }
+                                }
+                            }
+                        } while (!canceled && event.changes.any { it.pressed })
                     }
                 },
             contentAlignment = Alignment.Center,

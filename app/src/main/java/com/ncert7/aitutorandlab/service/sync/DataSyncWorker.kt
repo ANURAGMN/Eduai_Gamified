@@ -56,6 +56,12 @@ class DataSyncWorker(
             // Perform sync
             val result = syncManager.syncAllUnsyncedData()
 
+            // Always flush dirty PDF note analytics (0 writes if unchanged), independent of legacy analytics result.
+            PdfNoteAnalyticsSyncManager(
+                database.pdfNoteAnalyticsDao(),
+                com.ncert7.aitutorandlab.repository.FirebaseRepository(),
+            ).pushPending(studentId)
+
             if (result.success) {
                 DebugLogger.debugLog(TAG, "Successfully synced data:\n${result.message}")
                 GardenSyncManager(

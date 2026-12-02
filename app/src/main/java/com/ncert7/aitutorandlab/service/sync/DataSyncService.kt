@@ -75,6 +75,13 @@ object DataSyncService {
         )
     }
 
+    private val pdfNoteAnalyticsSyncManager: PdfNoteAnalyticsSyncManager by lazy {
+        PdfNoteAnalyticsSyncManager(
+            database.pdfNoteAnalyticsDao(),
+            com.ncert7.aitutorandlab.repository.FirebaseRepository(),
+        )
+    }
+
     /** Completed when the in-flight login restore finishes (or immediately if none is running). */
     @Volatile
     private var gardenRestoreGate: CompletableDeferred<Unit> =
@@ -221,6 +228,27 @@ object DataSyncService {
     }
 
     /**
+     * Flushes dirty PDF note analytics rows in a single merged Firestore write
+     * (0 writes if nothing changed locally). Falls back to background sync when offline.
+     */
+    fun syncPdfNoteAnalyticsNow() {
+        if (!isInitialized) return
+        scope.launch {
+            try {
+                val uid = sharedPref.getUserId()?.takeIf { it.isNotBlank() } ?: return@launch
+                if (NetworkConnectivityObserver.isOnline(applicationContext)) {
+                    pdfNoteAnalyticsSyncManager.pushPending(uid)
+                } else {
+                    scheduleBackgroundSync()
+                }
+            } catch (e: Exception) {
+                DebugLogger.errorLog(TAG, "PDF note analytics sync error: ${e.message}")
+                scheduleBackgroundSync()
+            }
+        }
+    }
+
+    /**
      * Triggers a manual full sync of all unsynced data
      */
     fun triggerFullSync() {
@@ -242,6 +270,7 @@ object DataSyncService {
                         gamificationSyncManager.pushProfile(uid)
                         examPlanSyncManager.pushPlan(uid)
                         questSyncManager.pushTodayQuest(uid)
+                        pdfNoteAnalyticsSyncManager.pushPending(uid)
                     }
                     gamificationSyncManager.pushProfiles()
                     examPlanSyncManager.pushPlans()

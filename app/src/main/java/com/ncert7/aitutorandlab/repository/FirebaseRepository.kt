@@ -31,6 +31,7 @@ class FirebaseRepository(
     private val questsCollection = firestore.collection("quests")
     private val friendCodesCollection = firestore.collection("friend_codes")
     private val friendsCollection = firestore.collection("friends")
+    private val pdfNoteAnalyticsCollection = firestore.collection("pdf_note_analytics")
 
     suspend fun ensureAuthIndex(studentId: String): Boolean {
         val firebaseUid = FirebaseAuth.getInstance().currentUser?.uid ?: return false
@@ -766,6 +767,23 @@ class FirebaseRepository(
         } catch (e: Exception) {
             DebugLogger.errorLog("FirebaseRepository", "Error getting quest daily: ${e.message}")
             null
+        }
+    }
+    suspend fun savePdfNoteAnalytics(
+        userId: String,
+        payload: Map<String, Any?>,
+    ): Boolean {
+        return try {
+            if (userId.isBlank()) return false
+            val docId = "${AppConfig.APP_NAME}_$userId"
+            pdfNoteAnalyticsCollection
+                .document(docId)
+                .set(payload, SetOptions.merge())
+                .await()
+            true
+        } catch (e: Exception) {
+            DebugLogger.errorLog("FirebaseRepository", "Error saving PDF note analytics: ${e.message}")
+            false
         }
     }
 
