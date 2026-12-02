@@ -5,10 +5,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ncert7.aitutorandlab.R
+import com.ncert7.aitutorandlab.data.local.SharedPreferenceUtils
 import com.ncert7.aitutorandlab.data.local.dao.ChapterNoteDao
+import com.ncert7.aitutorandlab.data.local.dao.PdfNoteAnalyticsDao
 import com.ncert7.aitutorandlab.data.local.entities.ChapterNoteEntity
 import com.ncert7.aitutorandlab.debug.DebugLogger
 import com.ncert7.aitutorandlab.domain.pdf.PdfDownloadManager
+import com.ncert7.aitutorandlab.service.sync.DataSyncService
 import com.ncert7.aitutorandlab.service.sync.FirebaseSyncManager
 import com.ncert7.aitutorandlab.utils.getCurrentLanguageCode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +27,8 @@ import javax.inject.Inject
 class NotesViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val chapterNoteDao: ChapterNoteDao,
+    private val pdfNoteAnalyticsDao: PdfNoteAnalyticsDao,
+    private val sharedPreferenceUtils: SharedPreferenceUtils,
     private val downloadManager: PdfDownloadManager,
     private val syncManager: FirebaseSyncManager,
     @ApplicationContext private val context: Context,
@@ -40,6 +45,8 @@ class NotesViewModel @Inject constructor(
 
     val isKannada = getCurrentLanguageCode() == "kn"
 
+    private val languageCode: String = if (isKannada) "kn" else "en"
+
     val isMath: Boolean = notesSubjectKey == "math"
 
     val screenTitle: String =
@@ -54,6 +61,34 @@ class NotesViewModel @Inject constructor(
         viewModelScope.launch {
             val result = syncManager.syncPdfNotes()
             DebugLogger.debugLog("NotesViewModel", "PDF Sync: ${result.success} - ${result.message}")
+        }
+    }
+
+    fun onNoteClicked(note: ChapterNoteEntity) {
+        val studentId = sharedPreferenceUtils.getUserId()?.takeIf { it.isNotBlank() } ?: return
+        val subjectId = note.subjectId?.takeIf { it.isNotBlank() } ?: notesSubjectKey
+        viewModelScope.launch {
+            pdfNoteAnalyticsDao.recordClick(
+                studentId = studentId,
+                chapterId = note.chapterId,
+                language = languageCode,
+                subjectId = subjectId,
+                chapterNumber = note.chapterNumber,
+            )
+        }
+    }
+
+    fun onNoteSeen(note: ChapterNoteEntity) {
+        val studentId = sharedPreferenceUtils.getUserId()?.takeIf { it.isNotBlank() } ?: return
+        val subjectId = note.subjectId?.takeIf { it.isNotBlank() } ?: notesSubjectKey
+        viewModelScope.launch {
+            pdfNoteAnalyticsDao.recordSeen(
+                studentId = studentId,
+                chapterId = note.chapterId,
+                language = languageCode,
+                subjectId = subjectId,
+                chapterNumber = note.chapterNumber,
+            )
         }
     }
 
@@ -75,6 +110,17 @@ class NotesViewModel @Inject constructor(
 
             if (localPath != null) {
                 chapterNoteDao.markDownloaded(note.chapterId, localPath)
+                val studentId = sharedPreferenceUtils.getUserId()?.takeIf { it.isNotBlank() }
+                if (studentId != null) {
+                    val subjectId = note.subjectId?.takeIf { it.isNotBlank() } ?: notesSubjectKey
+                    pdfNoteAnalyticsDao.recordDownload(
+                        studentId = studentId,
+                        chapterId = note.chapterId,
+                        language = languageCode,
+                        subjectId = subjectId,
+                        chapterNumber = note.chapterNumber,
+                    )
+                }
             } else {
                 chapterNoteDao.updateProgress(note.chapterId, 0)
             }
@@ -92,6 +138,11 @@ class NotesViewModel @Inject constructor(
 
             chapterNoteDao.clearDownload(note.chapterId)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        DataSyncService.syncPdfNoteAnalyticsNow()
     }
 
     companion object {

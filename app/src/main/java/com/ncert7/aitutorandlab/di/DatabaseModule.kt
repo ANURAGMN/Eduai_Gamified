@@ -15,6 +15,7 @@ import com.ncert7.aitutorandlab.data.local.dao.ChapterAgentProgressDao
 import com.ncert7.aitutorandlab.data.local.dao.ChapterDao
 import com.ncert7.aitutorandlab.data.local.dao.ChapterNoteDao
 import com.ncert7.aitutorandlab.data.local.dao.ConceptDao
+import com.ncert7.aitutorandlab.data.local.dao.PdfNoteAnalyticsDao
 import com.ncert7.aitutorandlab.data.local.dao.ProgressDao
 import com.ncert7.aitutorandlab.data.local.dao.QuestDailyDao
 import com.ncert7.aitutorandlab.data.local.dao.SessionDao
@@ -185,6 +186,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideChapterNoteDao(db: EduAiDatabase): ChapterNoteDao = db.chapterNoteDao()
+
+    @Provides
+    @Singleton
+    fun providePdfNoteAnalyticsDao(db: EduAiDatabase): PdfNoteAnalyticsDao = db.pdfNoteAnalyticsDao()
 
     @Provides
     @Singleton

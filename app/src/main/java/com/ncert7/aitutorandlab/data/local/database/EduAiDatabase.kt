@@ -18,6 +18,7 @@ import com.ncert7.aitutorandlab.data.local.dao.ChapterAgentProgressDao
 import com.ncert7.aitutorandlab.data.local.dao.ChapterDao
 import com.ncert7.aitutorandlab.data.local.dao.ChapterNoteDao
 import com.ncert7.aitutorandlab.data.local.dao.ConceptDao
+import com.ncert7.aitutorandlab.data.local.dao.PdfNoteAnalyticsDao
 import com.ncert7.aitutorandlab.data.local.dao.ProgressDao
 import com.ncert7.aitutorandlab.data.local.dao.SessionDao
 import com.ncert7.aitutorandlab.data.local.dao.SimulationInteractionDao
@@ -45,6 +46,7 @@ import com.ncert7.aitutorandlab.data.local.entities.ChapterAgentProgressEntity
 import com.ncert7.aitutorandlab.data.local.entities.ChapterEntity
 import com.ncert7.aitutorandlab.data.local.entities.ChapterNoteEntity
 import com.ncert7.aitutorandlab.data.local.entities.ConceptEntity
+import com.ncert7.aitutorandlab.data.local.entities.PdfNoteAnalyticsEntity
 import com.ncert7.aitutorandlab.data.local.entities.ProgressEntity
 import com.ncert7.aitutorandlab.data.local.entities.SessionEntity
 import com.ncert7.aitutorandlab.data.local.entities.SimulationInteractionEntity
@@ -85,8 +87,9 @@ import com.ncert7.aitutorandlab.data.local.entities.TutorConfigEntity
         GrownItemEntity::class,
         GardenStateEntity::class,
         ChapterNoteEntity::class,
+        PdfNoteAnalyticsEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = false
 )
 abstract class EduAiDatabase : RoomDatabase() {
@@ -112,6 +115,7 @@ abstract class EduAiDatabase : RoomDatabase() {
     abstract fun notificationBudgetDao(): NotificationBudgetDao
     abstract fun gardenDao(): GardenDao
     abstract fun chapterNoteDao(): ChapterNoteDao
+    abstract fun pdfNoteAnalyticsDao(): PdfNoteAnalyticsDao
 
     companion object {
         @Volatile
@@ -143,6 +147,7 @@ abstract class EduAiDatabase : RoomDatabase() {
                         MIGRATION_14_15,
                         MIGRATION_15_16,
                         MIGRATION_16_17,
+                        MIGRATION_17_18,
                     )
                     .fallbackToDestructiveMigration(false)
                     .build()
