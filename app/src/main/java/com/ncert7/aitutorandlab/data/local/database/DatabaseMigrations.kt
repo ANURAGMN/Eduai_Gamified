@@ -452,3 +452,33 @@ val MIGRATION_16_17 = object : Migration(16, 17) {
         db.execSQL("ALTER TABLE `chapter_notes` ADD COLUMN `remotePdfUrlKn` TEXT")
     }
 }
+
+val MIGRATION_17_18 = object : Migration(17, 18) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `pdf_note_analytics` (
+                `studentId` TEXT NOT NULL,
+                `chapterId` TEXT NOT NULL,
+                `language` TEXT NOT NULL,
+                `subjectId` TEXT NOT NULL DEFAULT '',
+                `chapterNumber` INTEGER NOT NULL DEFAULT 0,
+                `clicked` INTEGER NOT NULL DEFAULT 0,
+                `clickCount` INTEGER NOT NULL DEFAULT 0,
+                `downloaded` INTEGER NOT NULL DEFAULT 0,
+                `seen` INTEGER NOT NULL DEFAULT 0,
+                `seenCount` INTEGER NOT NULL DEFAULT 0,
+                `lastUpdatedAt` INTEGER NOT NULL DEFAULT 0,
+                `isSynced` INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY(`studentId`, `chapterId`, `language`)
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE INDEX IF NOT EXISTS `index_pdf_note_analytics_studentId_isSynced`
+            ON `pdf_note_analytics` (`studentId`, `isSynced`)
+            """.trimIndent(),
+        )
+    }
+}
