@@ -1,12 +1,12 @@
 # Pending work — before / with / after next release
 
-**Last updated:** 2026-10-30  
-**Live Play:** `v1.0.14` / versionCode **16** — **live on Google Play** (2026-10-30)  
-**In tree now:** `versionCode = 16`, `versionName = "1.0.14"` (matches live)  
+**Last updated:** 2026-12-08  
+**Live Play:** `v1.0.14` / versionCode **16** — live on Google Play (2026-10-30)  
+**Next cut in tree:** `versionCode = 17`, `versionName = "1.0.15"` (whiteboard zoom + notes analytics)  
 **Do NOT resubmit versionCode 13** (v1.0.11 Broken-Functionality rejection; appeal filed).  
-**Shipped tip:** `de07f80` / features `575ecdb` (whiteboard blank-board + timed reveal + Show all) + `28ade34` (home topic search) on `gamified/main`.  
-**Historical checklist:** `docs/RELEASE_CHECKLIST_v1.0.14.md`  
-**Store notes:** `docs/store-listing/release-notes-1.0.14.txt`
+**Ship tip target:** `gamified/main` after #5 / #3 / #4 + vc17 bump.  
+**Checklist:** `docs/RELEASE_CHECKLIST_v1.0.15.md`  
+**Store notes:** `docs/store-listing/release-notes-1.0.15.txt`
 
 ---
 
@@ -21,49 +21,62 @@
 
 ---
 
-## 1. Shipped in 1.0.14 (live)
+## 1. In 1.0.15 (this cut)
 
 | Item | Notes |
 |------|--------|
-| Whiteboard blank Visual Board fix | AndroidSVG bitmaps, viewBox size, `orient` sanitize |
-| Timed SVG reveal + **Show all** | Opacity inject by `scene_part` |
-| Home topic search | Notes / Whiteboard / Ask doubt |
-| From 1.0.13 carry | Whiteboard tutor, Notes, Doubts, bite-based chapter trials |
+| Whiteboard pinch-zoom / pan | Scroll passes through at zoom = 1 |
+| SVG reveal memoization | Visible-part set; Show all |
+| Notes analytics | `pdf_note_analytics` absolute counters; rules tracked |
+| Rules/docs sync | PR #5 — PdfNotes + pdf_note_analytics in repo |
 
 ---
 
-## 2. Post-live (P1)
+## 2. P0 — finish before Production promote
 
 | Item | Status |
 |------|--------|
-| Watch Play Vitals / Crashlytics for new crashes on 16 | Ongoing |
+| `bundleRelease` AAB (R8) | In progress |
+| Release/R8 device smoke (WB zoom + Notes) | Pending |
+| Play upload + Pre-launch | Pending |
+| Promote as **17 / 1.0.15** | Pending |
+
+---
+
+## 3. Post-live (P1)
+
+| Item | Status |
+|------|--------|
+| Watch Play Vitals / Crashlytics on 17 | After promote |
 | GA4: mark `sign_up` as Key event | Confirm if not done |
 | Ads: import `sign_up`; **hold** bid switch until daily signup volume supports it | Pending |
 | Pages `guide-coach.js` / coach coverage / KN sim URL dry-run | Re-check when touching coach content |
 
 ---
 
-## 3. Next feature work (P2 — not in 1.0.14)
+## 4. Next feature work (P2)
 
 | Item | Notes |
 |------|--------|
 | `feature/notif-reprompt` | Rebase onto current `main`; device QA Android 13+ |
 | Close stale PR #1 `notification_changes` | Superseded; has release binaries — do not merge |
 | Close / archive PR #2 whiteboard | Feature already on main |
+| Notes `seen` on first open after download | Optional polish |
 | Math coach authoring | EN/KN silent chapters — content backlog |
 
 ---
 
-## 4. Doc map
+## 5. Doc map
 
 | Doc | Role |
 |-----|------|
-| **This file** | What’s left after live |
-| `docs/RELEASE_CHECKLIST_v1.0.14.md` | 1.0.14 ship gates (historical) |
-| `docs/store-listing/release-notes-1.0.14.txt` | Play “What’s new” for 1.0.14 |
+| **This file** | What’s left |
+| `docs/RELEASE_CHECKLIST_v1.0.15.md` | 1.0.15 ship gates |
+| `docs/store-listing/release-notes-1.0.15.txt` | Play “What’s new” EN + KN |
+| `docs/RELEASE_CHECKLIST_v1.0.14.md` | Historical 1.0.14 |
 | `docs/NOTIFICATIONS.md` | Notification QA |
 | `docs/AUDIT_chat_auth_jwt_vc14.md` | Chat auth / JWT |
 
 ---
 
-*When starting the next cut, bump versionCode past 16 and add a new `RELEASE_CHECKLIST_v1.0.x.md`.*
+*After 1.0.15 is live, bump this header to match Production and open the next checklist.*

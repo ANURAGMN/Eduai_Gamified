@@ -15,13 +15,14 @@ and is where most locale bugs hide. Package: `com.ncert7.aitutorandlab`.
   content changes ship by **git push to Pages**, not a Play update.
 - GitHub (fork for MRs): `ANURAGMN/Eduai_Gamified` (remote often referred to as `gamified`).
 
-## 3. Versions / release state (as of 2026-10-30)
-- **Live Play:** v1.0.14 / **versionCode 16** — home topic search + whiteboard blank-board fix (AndroidSVG,
-  timed reveal, Show all) on top of 1.0.13 (whiteboard tutor / Notes / Doubts / bite trials). Live on Google
-  Play 2026-10-30. Tip: `de07f80` / features `575ecdb` + `28ade34` on `gamified/main`.
+## 3. Versions / release state (as of 2026-12-08)
+- **Live Play:** v1.0.14 / **versionCode 16** — still live until 1.0.15 promotes.
+- **Next cut (in tree):** v1.0.15 / **versionCode 17** — whiteboard zoom/pan + SVG reveal polish + Notes
+  `pdf_note_analytics` (PRs #3/#4/#5). Checklist: `docs/RELEASE_CHECKLIST_v1.0.15.md`; store notes:
+  `docs/store-listing/release-notes-1.0.15.txt`.
 - **Do NOT resubmit versionCode 13** (v1.0.11 Broken-Functionality rejection; appeal filed).
-- **Post-ship:** rebase/QA `feature/notif-reprompt`; Ads `sign_up` Key event / import (hold bid switch).
-- Pending list: `docs/PENDING_BEFORE_NEXT_RELEASE.md`; ship checklist (historical): `docs/RELEASE_CHECKLIST_v1.0.14.md`.
+- **Post-ship carry:** rebase/QA `feature/notif-reprompt`; Ads `sign_up` Key event / import (hold bid switch).
+- Pending list: `docs/PENDING_BEFORE_NEXT_RELEASE.md`.
 
 ## 4. Build / test / verify
 ```bash

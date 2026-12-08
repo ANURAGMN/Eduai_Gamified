@@ -26,8 +26,8 @@ android {
         applicationId = "com.ncert7.aitutorandlab"
         minSdk = 28
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.0.14"
+        versionCode = 17
+        versionName = "1.0.15"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "AUTH_KEY", "\"${prop("AUTH_KEY")}\"")

@@ -1,0 +1,26 @@
+EduAI — Release notes (1.0.15)
+
+Short (Play Console — What's new, EN, ~500 chars max)
+---
+• Whiteboard Visual Board: pinch-zoom and pan; page still scrolls at normal zoom
+• Diagrams reveal with the teacher more smoothly — Show all still available
+• Notes usage tracking improved so we can keep improving PDF notes
+• Stability and polish on top of 1.0.14
+
+Short (Play Console — What's new, KN)
+---
+• ವೈಟ್‌ಬೋರ್ಡ್ Visual Board: ಪಿಂಚ್-ಝೂಮ್ ಮತ್ತು ಪ್ಯಾನ್; ಸಾಮಾನ್ಯ ಝೂಮ್‌ನಲ್ಲಿ ಪುಟ ಸ್ಕ್ರಾಲ್ ಉಳಿಯುತ್ತದೆ
+• ಶಿಕ್ಷಕರೊಂದಿಗೆ ಚಿತ್ರಗಳು ಹೆಚ್ಚು ಸರಾಗವಾಗಿ ಕಾಣಿಸುತ್ತವೆ — Show all ಇನ್ನೂ ಲಭ್ಯ
+• Notes PDF ಬಳಕೆ ಟ್ರ್ಯಾಕಿಂಗ್ ಸುಧಾರಣೆ — ಟಿಪ್ಪಣಿಗಳನ್ನು ಉತ್ತಮಗೊಳಿಸಲು
+• 1.0.14 ಮೇಲೆ ಸ್ಥಿರತೆ ಮತ್ತು ಪಾಲಿಶ್
+
+Full (internal)
+---
+Version: 1.0.15 (versionCode 17)
+Shipped tip: gamified/main after merges #5 (rules/docs), #3 (whiteboard zoom + SVG reveal), #4 (notes analytics).
+QA: device smoke on CPH2661 — whiteboard zoom/scroll OK; notes analytics wrote pdf_note_analytics for test account (click + download).
+
+Upload:
+[ ] bundleRelease → app/build/outputs/bundle/release/app-release.aab
+[ ] Closed testing → Pre-launch → Production as 17 / 1.0.15
+[ ] Do not resubmit versionCode 13
