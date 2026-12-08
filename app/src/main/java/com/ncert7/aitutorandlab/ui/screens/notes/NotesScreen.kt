@@ -99,6 +99,7 @@ fun NoteRow(
     val isDownloaded = if (isKannada && !hasLanguagePdf) false else item.isDownloaded
 
     val onCardClick = {
+        viewModel.onNoteClicked(item)
         if (!hasLanguagePdf) {
             val msg = if (isKannada) "Kannada PDF not available" else "PDF link missing in database"
             onNoPdf(msg)
@@ -110,6 +111,7 @@ fun NoteRow(
                     setDataAndType(uri, "application/pdf")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
+                viewModel.onNoteSeen(item)
                 context.startActivity(Intent.createChooser(intent, "Open PDF"))
             } else {
                 viewModel.startDownload(item)
