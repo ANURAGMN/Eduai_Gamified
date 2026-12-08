@@ -35,6 +35,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // PDF Notes metadata — read-only from clients
+    match /PdfNotes/{noteId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Curated YouTube lessons — public read
     match /youtube_videos/{videoId} {
       allow read: if true;
@@ -54,10 +60,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // TEMPORARY 2026-10-30 — kill-switch for legacy AnalyticsFirestoreMirror writes.
+    // Current builds have ENABLED=false; old builds still wrote one doc per event.
+    // Keep the existing read gate; deny all writes (reversible — restore create/update
+    // with studentIdMatchesParent when fleet is on mirror-off builds).
     match /analytics/{parentDoc}/events/{eventId} {
       allow read: if isEduAiAppDoc(parentDoc);
-      allow create, update: if isEduAiAppDoc(parentDoc) && studentIdMatchesParent(parentDoc);
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     match /sessions/{parentDoc}/records/{sessionId} {
@@ -103,6 +112,14 @@ service cloud.firestore {
     }
 
     match /quests/{parentDoc}/daily/{questDate} {
+      allow read: if isEduAiAppDoc(parentDoc);
+      allow create, update: if isEduAiAppDoc(parentDoc) && studentIdMatchesParent(parentDoc);
+      allow delete: if false;
+    }
+
+    // Notes analytics — one doc per student: pdf_note_analytics/{appName}_{studentId}
+    // Owner-scoped via studentIdMatchesParent (same pattern as progress/sessions).
+    match /pdf_note_analytics/{parentDoc} {
       allow read: if isEduAiAppDoc(parentDoc);
       allow create, update: if isEduAiAppDoc(parentDoc) && studentIdMatchesParent(parentDoc);
       allow delete: if false;
