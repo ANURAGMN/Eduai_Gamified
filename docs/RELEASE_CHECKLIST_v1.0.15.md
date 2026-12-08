@@ -16,8 +16,8 @@ Ship gates after live `1.0.14` / vc16. Status: ☑ done · ◻ open.
 - ☑ **SVG timed reveal memoized** on visible-part set + Show all.
 - ☑ **Notes analytics** — Room absolute counters → `pdf_note_analytics/{appName}_{studentId}`; owner-scoped rules deployed + tracked in repo.
 - ☑ **Merges on main** — #5 → #3 → #4 (2026-12-08).
-- ◻ **Commit ship set** — version bump + release docs on `gamified/main`.
-- ◻ **Build release AAB** — `./gradlew bundleRelease` (R8/minify ON).
+- ☑ **Commit ship set** — `6b4594b` on `gamified/main` (vc17 + release docs).
+- ☑ **Build release AAB** — 2026-12-08 (~24.8 MB). Path: `app/release/app-release-1.0.15-vc17.aab` (also worktree `app/build/outputs/bundle/release/app-release.aab`). Crashlytics mapping upload skipped (DNS); mapping generated locally.
 - ◻ **Install release APK/AAB-derived build on device** — R8 smoke (zoom, reveal, Notes open/download).
 - ◻ **Production as 17 / 1.0.15** — Play Console.
 

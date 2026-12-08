@@ -36,7 +36,7 @@
 
 | Item | Status |
 |------|--------|
-| `bundleRelease` AAB (R8) | In progress |
+| `bundleRelease` AAB (R8) | Done — `app/release/app-release-1.0.15-vc17.aab` (~24.8 MB) |
 | Release/R8 device smoke (WB zoom + Notes) | Pending |
 | Play upload + Pre-launch | Pending |
 | Promote as **17 / 1.0.15** | Pending |

@@ -21,6 +21,6 @@ Shipped tip: gamified/main after merges #5 (rules/docs), #3 (whiteboard zoom + S
 QA: device smoke on CPH2661 — whiteboard zoom/scroll OK; notes analytics wrote pdf_note_analytics for test account (click + download).
 
 Upload:
-[ ] bundleRelease → app/build/outputs/bundle/release/app-release.aab
+[x] bundleRelease → app/release/app-release-1.0.15-vc17.aab (~24.8 MB); tip 6b4594b
 [ ] Closed testing → Pre-launch → Production as 17 / 1.0.15
 [ ] Do not resubmit versionCode 13
