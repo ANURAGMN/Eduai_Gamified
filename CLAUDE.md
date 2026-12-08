@@ -63,13 +63,16 @@ Don't write "ruled out" conclusions from inference; label unconfirmed things as 
 - **Chat / tutor:** `AgenticAIClient` → agent backend at `http://13.48.59.144:8000` (single EC2, cleartext
   allowlisted). Auth = **Firebase ID token** via `ProactiveTokenInterceptor` + `TokenAuthenticator` (NOT
   `API_KEYS`, which is often empty). "Server error" = HTTP 500 or `success=false`.
-- **Analytics:** GA4 only — **`AnalyticsFirestoreMirror.ENABLED = false`**, so event funnels are NOT in
-  Firestore. GA4 property `517375741`. `sign_up` fires once on `CreateUserResult.Created` only
-  (`SignUpAnalytics` + `FirebaseAnalyticsHelper.logSignUp`). Ads: see `docs/ADS_SIGNUP_VS_INSTALL_REVIEW.md`.
+- **Analytics:** GA4 is the primary funnel store — **`AnalyticsFirestoreMirror.ENABLED = false`**, so
+  generic event funnels are NOT in Firestore. GA4 property `517375741`. `sign_up` fires once on
+  `CreateUserResult.Created` only (`SignUpAnalytics` + `FirebaseAnalyticsHelper.logSignUp`). Ads: see
+  `docs/ADS_SIGNUP_VS_INSTALL_REVIEW.md`. Exception: **Notes** keep a cheap joinable absolute-counter
+  doc at `pdf_note_analytics/{appName}_{studentId}` (Room-local → sync; ~1 write/visit). No GA4 notes
+  funnel or consumption dashboard yet.
 - **Notifications:** device-local engine (`notification/`), inexact alarms (no `SCHEDULE_EXACT_ALARM`),
   Room-backed budget/dedup, quiet hours, Android-13 permission primer. See `docs/NOTIFICATIONS.md`.
 - **Data:** Room (local-first) synced from Firestore collections `Concept`, `progress`, `chapterprogress`,
-  `sessions`, `streak`, `analytics`, `users`.
+  `sessions`, `streak`, `analytics`, `users`, `pdf_note_analytics`.
 
 ## 8. Conventions / gotchas
 - **Don't commit junk:** `_tmp_*` and `.codex/` (gitignored), `app/release/*.apk`, baseline-profile binaries.
